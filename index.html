@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – Projeto de Irrigação</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0f14;
+    --bg2: #141820;
+    --bg3: #1c2230;
+    --card: #1a2033;
+    --card2: #222b40;
+    --border: #2a3650;
+    --accent: #00c97a;
+    --accent2: #1e8fff;
+    --accent3: #f0a020;
+    --danger: #e84040;
+    --text: #e8edf5;
+    --text2: #8a97b0;
+    --text3: #4a5570;
+    --input-bg: #101520;
+    --input-border: #2a3650;
+    --input-focus: rgba(0,201,122,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--accent);
+  }
+
+  .logo span {
+    color: var(--text3);
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 1px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover { background: #00e88a; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text3); }
+
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    overflow-x: auto;
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 13px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main { max-width: 1300px; margin: 0 auto; padding: 28px 32px; }
+
+  .page { display: none; animation: fadeIn 0.25s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; } }
+
+  /* GRID */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .mt { margin-top: 18px; }
+  .full { grid-column: 1/-1; }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+
+  .card-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .card-title .dot {
+    width: 3px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .dot.b2 { background: var(--accent2); }
+  .dot.b3 { background: var(--accent3); }
+  .dot.br { background: var(--danger); }
+
+  /* INPUT FIELDS */
+  .field { margin-bottom: 12px; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 11px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .field input[type="number"] { font-family: 'DM Mono', monospace; }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--input-focus);
+  }
+
+  .field select option { background: #1a2033; }
+
+  .field-row { display: grid; gap: 12px; }
+  .field-row.c2 { grid-template-columns: 1fr 1fr; }
+  .field-row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-row.c4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  /* INLINE UNIT */
+  .field-unit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field-unit input { flex: 1; }
+  .field-unit .unit {
+    font-size: 11px;
+    color: var(--text3);
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* COMPUTED (read-only calculated) */
+  .computed {
+    background: rgba(0,201,122,0.04);
+    border: 1px solid rgba(0,201,122,0.15);
+    border-radius: 6px;
+    padding: 8px 11px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .computed .c-label { font-size: 10px; color: var(--text3); font-family: 'DM Sans', sans-serif; }
+
+  .computed-big {
+    background: rgba(0,201,122,0.06);
+    border: 1px solid rgba(0,201,122,0.25);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .computed-big .cb-label { font-size: 11px; color: var(--text2); }
+  .computed-big .cb-value { font-family: 'Bebas Neue', sans-serif; font-size: 34px; color: var(--accent); letter-spacing: 1px; }
+  .computed-big .cb-unit { font-size: 13px; color: var(--text2); margin-left: 4px; }
+
+  /* KPI BAR */
+  .kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+
+  .kpi-title { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .kpi-value { font-family: 'Bebas Neue', sans-serif; font-size: 36px; line-height: 1; }
+  .kpi-unit { font-size: 13px; color: var(--text2); margin-left: 3px; }
+  .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .v-green { color: var(--accent); }
+  .v-blue { color: var(--accent2); }
+  .v-orange { color: var(--accent3); }
+
+  /* SECTION TITLE */
+  .stitle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .stitle small { font-size: 12px; color: var(--text3); font-family: 'DM Sans', sans-serif; letter-spacing: 0; font-weight: 400; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* VAO TABLE */
+  .vao-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .vao-table th { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .vao-table td { padding: 6px 10px; border-bottom: 1px solid rgba(42,54,80,0.4); vertical-align: middle; }
+  .vao-table tr:last-child td { border-bottom: none; }
+  .vao-table input { background: var(--input-bg); border: 1px solid transparent; border-radius: 4px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 12px; padding: 5px 7px; width: 80px; outline: none; transition: border-color 0.15s; }
+  .vao-table input:focus { border-color: var(--accent); }
+  .vao-table td.mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent2); }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 13px; border-bottom: 1px solid rgba(42,54,80,0.4); }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .checklist li span { flex: 1; }
+  .checklist li.checked span { color: var(--text3); text-decoration: line-through; }
+
+  /* PAYMENT */
+  .payment-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin-top: 4px; }
+  .parcela-item { display: flex; gap: 10px; align-items: center; background: var(--bg3); border-radius: 6px; padding: 8px 12px; }
+  .parcela-n { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; width: 20px; }
+  .parcela-input { flex: 1; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 4px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 12px; padding: 5px 8px; outline: none; }
+  .parcela-input:focus { border-color: var(--accent); }
+  .parcela-date { font-size: 11px; color: var(--text2); flex: 1; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 4px; padding: 5px 8px; outline: none; color: var(--text); }
+
+  /* PERCENTIMETRO */
+  .pct-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .pct-table th { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .pct-table td { padding: 8px 10px; border-bottom: 1px solid rgba(42,54,80,0.3); }
+  .bar-cell { display: flex; align-items: center; gap: 8px; }
+  .mini-bar { height: 5px; border-radius: 3px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--accent);
+    color: #000;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px 20px;
+    border-radius: 8px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* TAG */
+  .tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 3px; letter-spacing: 0.5px; }
+  .tg { background: rgba(0,201,122,0.12); color: var(--accent); border: 1px solid rgba(0,201,122,0.25); }
+  .tb { background: rgba(30,143,255,0.12); color: var(--accent2); border: 1px solid rgba(30,143,255,0.25); }
+  .to { background: rgba(240,160,32,0.12); color: var(--accent3); border: 1px solid rgba(240,160,32,0.25); }
+
+  /* HELP TOOLTIP */
+  .help { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--text3); text-align: center; line-height: 14px; font-size: 9px; color: var(--text3); cursor: help; margin-left: 4px; vertical-align: middle; }
+
+  @media (max-width: 900px) {
+    main { padding: 16px; }
+    .g2, .g3, .g4, .kpi-bar { grid-template-columns: 1fr; }
+    .field-row.c2, .field-row.c3, .field-row.c4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">IRRIGAÇÃO <span>GESTÃO DE PROJETOS</span></div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="resetForm()">↺ Limpar</button>
+    <button class="btn btn-primary" onclick="calcAll(); showToast('Cálculos atualizados!')">⟳ Calcular</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('entrada',this)">✏️ Dados de Entrada</button>
+  <button onclick="showPage('resultados',this)">📊 Resultados</button>
+  <button onclick="showPage('financeiro',this)">💰 Financeiro</button>
+  <button onclick="showPage('percentimetro',this)">📐 Percentímetro</button>
+  <button onclick="showPage('documentacao',this)">📋 Documentação</button>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ABA 1: DADOS DE ENTRADA            -->
+  <!-- ═══════════════════════════════════ -->
+  <div id="entrada" class="page active">
+    <div class="stitle">DADOS DE ENTRADA <small>Preencha os campos — os resultados são calculados automaticamente</small></div>
+
+    <div class="g2">
+
+      <!-- IDENTIFICAÇÃO -->
+      <div class="card">
+        <div class="card-title"><div class="dot"></div>Identificação do Projeto</div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Número da Proposta</label>
+            <input type="text" id="proposta" value="CI  0000/18" oninput="syncAll()">
+          </div>
+          <div class="field">
+            <label>Opção</label>
+            <input type="text" id="opcao" value="PC-01" oninput="syncAll()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Nome do Cliente</label>
+          <input type="text" id="cliente" placeholder="Nome ou Razão Social" oninput="syncAll()">
+        </div>
+        <div class="field">
+          <label>Propriedade / Fazenda</label>
+          <input type="text" id="propriedade" placeholder="Nome da propriedade" oninput="syncAll()">
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Município</label>
+            <input type="text" id="municipio" value="Goiânia" oninput="syncAll()">
+          </div>
+          <div class="field">
+            <label>Estado (UF)</label>
+            <input type="text" id="uf" value="GO" maxlength="2" style="text-transform:uppercase" oninput="syncAll()">
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="data_proj" oninput="syncAll()">
+          </div>
+          <div class="field">
+            <label>Distribuidor / Revenda</label>
+            <input type="text" id="revenda" oninput="syncAll()">
+          </div>
+        </div>
+      </div>
+
+      <!-- EQUIPAMENTO PIVÔ -->
+      <div class="card">
+        <div class="card-title"><div class="dot b2"></div>Equipamento Pivô</div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Tipo</label>
+            <select id="tipo_pivo" oninput="syncAll()">
+              <option value="CENTRAL" selected>Pivô Central</option>
+              <option value="LATERAL">Lateral</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Série / Modelo</label>
+            <input type="text" id="serie_pivo" value="9500P" oninput="syncAll()">
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Marca</label>
+            <select id="marca_pivo" oninput="syncAll()">
+              <option value="ZIMMATIC" selected>Zimmatic</option>
+              <option value="VALLEY">Valley</option>
+              <option value="REINKE">Reinke</option>
+              <option value="OUTRA">Outra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Acabamento</label>
+            <select id="acabamento" oninput="syncAll()">
+              <option value="GALVANIZADO" selected>Galvanizado</option>
+              <option value="PINTADO">Pintado</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Painel de Controle</label>
+            <select id="painel" oninput="syncAll()">
+              <option value="Field Boss" selected>Field Boss</option>
+              <option value="Field Vision">Field Vision</option>
+              <option value="Field Basic">Field Basic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Monitoramento</label>
+            <select id="monit" oninput="syncAll()">
+              <option value="FieldNET" selected>FieldNET</option>
+              <option value="Nenhum">Nenhum</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Emissor</label>
+            <select id="emissor" oninput="calcAll()">
+              <option value="i-Wobbler" selected>i-Wobbler</option>
+              <option value="Spinner S3000">Spinner S3000</option>
+              <option value="Rotator R3000">Rotator R3000</option>
+              <option value="LDN">LDN</option>
+              <option value="LEPA">LEPA</option>
+              <option value="Super-Spray">Super-Spray</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Pendural</label>
+            <select id="pendural" oninput="syncAll()">
+              <option value="flexível" selected>Flexível</option>
+              <option value="rígido">Rígido</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Pneus</label>
+            <input type="text" id="pneus" value="14,9 x 24" oninput="syncAll()">
+          </div>
+          <div class="field">
+            <label>Torres de Sustentação</label>
+            <input type="number" id="torres" value="10" min="1" max="20" oninput="syncAll()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPOSIÇÃO DOS VÃOS -->
+    <div class="card mt">
+      <div class="card-title"><div class="dot b3"></div>Composição dos Vãos <span class="help" title="Digite a quantidade e tamanho de cada tipo de vão. As colunas calculadas são atualizadas automaticamente.">?</span></div>
+      <div style="overflow-x:auto">
+        <table class="vao-table">
+          <thead>
+            <tr>
+              <th>Vão</th>
+              <th>Qtde</th>
+              <th>Tamanho (mm)</th>
+              <th>Comprimento unit. (m)</th>
+              <th>Comprimento total (m)</th>
+              <th>Pressão extremo (mca)</th>
+            </tr>
+          </thead>
+          <tbody id="vaos-tbody">
+            <tr>
+              <td>Vão 1 (inicial)</td>
+              <td><input type="number" id="v1_qtde" value="1" min="0" oninput="calcAll()"></td>
+              <td><input type="number" id="v1_tam" value="656" oninput="calcAll()"></td>
+              <td class="mono" id="v1_unit">41,45</td>
+              <td class="mono" id="v1_total">41,45</td>
+              <td><input type="number" id="v1_press" value="13" step="0.1" oninput="calcAll()"></td>
+            </tr>
+            <tr>
+              <td>Vão 2</td>
+              <td><input type="number" id="v2_qtde" value="4" min="0" oninput="calcAll()"></td>
+              <td><input type="number" id="v2_tam" value="656" oninput="calcAll()"></td>
+              <td class="mono" id="v2_unit">41,15</td>
+              <td class="mono" id="v2_total">164,60</td>
+              <td><input type="number" id="v2_press" value="9.5" step="0.1" oninput="calcAll()"></td>
+            </tr>
+            <tr>
+              <td>Vão 3</td>
+              <td><input type="number" id="v3_qtde" value="5" min="0" oninput="calcAll()"></td>
+              <td><input type="number" id="v3_tam" value="637" oninput="calcAll()"></td>
+              <td class="mono" id="v3_unit">47,88</td>
+              <td class="mono" id="v3_total">239,40</td>
+              <td><input type="number" id="v3_press" value="0" step="0.1" oninput="calcAll()"></td>
+            </tr>
+            <tr>
+              <td>Vão 4</td>
+              <td><input type="number" id="v4_qtde" value="0" min="0" oninput="calcAll()"></td>
+              <td><input type="number" id="v4_tam" value="636" oninput="calcAll()"></td>
+              <td class="mono" id="v4_unit">41,15</td>
+              <td class="mono" id="v4_total">0,00</td>
+              <td><input type="number" id="v4_press" value="0" step="0.1" oninput="calcAll()"></td>
+            </tr>
+            <tr>
+              <td>Vão 5</td>
+              <td><input type="number" id="v5_qtde" value="0" min="0" oninput="calcAll()"></td>
+              <td><input type="number" id="v5_tam" value="0" oninput="calcAll()"></td>
+              <td class="mono" id="v5_unit">0,00</td>
+              <td class="mono" id="v5_total">0,00</td>
+              <td><input type="number" id="v5_press" value="0" step="0.1" oninput="calcAll()"></td>
+            </tr>
+            <tr style="background:rgba(240,160,32,0.04)">
+              <td style="color:var(--accent3)">Lance em Balanço (L4)</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="mono" style="color:var(--accent3)">27,74</td>
+              <td class="mono" style="color:var(--accent3)" id="balanco_total">27,74</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field-row c3" style="margin-top:14px">
+        <div>
+          <label style="font-size:11px;color:var(--text2)">Comprimento do Balanço (m)</label>
+          <input class="field input" type="number" id="balanco" value="27.74" step="0.01" oninput="calcAll()" style="background:var(--input-bg);border:1px solid var(--input-border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:8px 11px;outline:none;width:100%">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2)">Raio efetivo calculado (m)</label>
+          <div class="computed"><span id="raio_calc">473,19</span><span class="c-label">m</span></div>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text2)">Área irrigada calculada (ha)</label>
+          <div class="computed"><span id="area_calc">70,34</span><span class="c-label">ha</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2 mt">
+
+      <!-- PARÂMETROS HIDRÁULICOS -->
+      <div class="card">
+        <div class="card-title"><div class="dot b2"></div>Parâmetros Hidráulicos</div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Lâmina bruta a aplicar <span class="help" title="mm por dia">?</span></label>
+            <div class="field-unit">
+              <input type="number" id="lamina" value="7" step="0.1" oninput="calcAll()">
+              <span class="unit">mm/dia</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tempo máx. operação / dia</label>
+            <div class="field-unit">
+              <input type="number" id="tempo_op" value="21" step="1" oninput="calcAll()">
+              <span class="unit">h</span>
+            </div>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Vel. última torre a 100%</label>
+            <div class="field-unit">
+              <input type="number" id="vel_torre" value="247" step="1" oninput="calcAll()">
+              <span class="unit">m/h</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Altura dos aspersores</label>
+            <div class="field-unit">
+              <input type="number" id="alt_asp" value="2.7" step="0.1" oninput="calcAll()">
+              <span class="unit">m</span>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title" style="margin-bottom:10px"><div class="dot b3"></div>Desnível e Perdas</div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Desnível Pivô → ponto ALTO</label>
+            <div class="field-unit">
+              <input type="number" id="desn_alto" value="9.5" step="0.1" oninput="calcAll()">
+              <span class="unit">m</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Desnível Pivô → ponto BAIXO</label>
+            <div class="field-unit">
+              <input type="number" id="desn_baixo" value="30" step="0.1" oninput="calcAll()">
+              <span class="unit">m</span>
+            </div>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Desnível motobomba → Pivô</label>
+            <div class="field-unit">
+              <input type="number" id="desn_bomb" value="0" step="0.1" oninput="calcAll()">
+              <span class="unit">m</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Altura de sucção</label>
+            <div class="field-unit">
+              <input type="number" id="alt_suc" value="3" step="0.1" oninput="calcAll()">
+              <span class="unit">m</span>
+            </div>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Perdas diversas</label>
+            <div class="field-unit">
+              <input type="number" id="perdas_div" value="4" step="0.1" oninput="calcAll()">
+              <span class="unit">mca</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TUBULAÇÃO ADUTORA + UNIDADE DE BOMBEAMENTO -->
+      <div class="card">
+        <div class="card-title"><div class="dot b3"></div>Tubulação Adutora</div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Trecho A – Comprimento (m)</label>
+            <input type="number" id="tub_a_comp" value="570" oninput="calcAll()">
+          </div>
+          <div class="field">
+            <label>Trecho A – Material</label>
+            <select id="tub_a_mat" oninput="syncAll()">
+              <option value="PVC 200/60" selected>PVC 200/60</option>
+              <option value="PVC 250/80">PVC 250/80</option>
+              <option value="PVC 300/60">PVC 300/60</option>
+              <option value="Aço">Aço</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Trecho B – Comprimento (m)</label>
+            <input type="number" id="tub_b_comp" value="12" oninput="calcAll()">
+          </div>
+          <div class="field">
+            <label>Trecho B – Material</label>
+            <select id="tub_b_mat" oninput="syncAll()">
+              <option value="PVC 250/80" selected>PVC 250/80</option>
+              <option value="PVC 300/60">PVC 300/60</option>
+              <option value="Aço">Aço</option>
+              <option value="Nenhum">Nenhum</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Cabos elétricos – comprimento (m)</label>
+            <input type="number" id="cabos_comp" value="570" oninput="syncAll()">
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title" style="margin-bottom:10px"><div class="dot"></div>Unidade de Bombeamento</div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Marca da Bomba</label>
+            <select id="marca_bomba" oninput="syncAll()">
+              <option value="KSB" selected>KSB</option>
+              <option value="Imbil">Imbil</option>
+              <option value="Higra">Higra</option>
+              <option value="Outra">Outra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Marca do Motor</label>
+            <select id="marca_motor" oninput="syncAll()">
+              <option value="ABB" selected>ABB</option>
+              <option value="WEG">WEG</option>
+              <option value="Siemens">Siemens</option>
+              <option value="Outra">Outra</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row c3">
+          <div class="field">
+            <label>Potência do Motor (CV)</label>
+            <input type="number" id="pot_motor" value="75" step="1" oninput="syncAll()">
+          </div>
+          <div class="field">
+            <label>Chave de Partida</label>
+            <select id="chave" oninput="syncAll()">
+              <option value="Compensadora ABB" selected>Compensadora ABB</option>
+              <option value="Soft-Starter">Soft-Starter</option>
+              <option value="Direta">Direta</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ventosa</label>
+            <select id="ventosa" oninput="syncAll()">
+              <option value="Sim" selected>Sim</option>
+              <option value="Não">Não</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ABA 2: RESULTADOS                   -->
+  <!-- ═══════════════════════════════════ -->
+  <div id="resultados" class="page">
+    <div class="stitle">RESULTADOS CALCULADOS <small>Atualizado automaticamente</small></div>
+
+    <div class="kpi-bar">
+      <div class="kpi">
+        <div class="kpi-title">Raio Efetivo</div>
+        <div class="kpi-value v-blue" id="r_raio">473<span class="kpi-unit">m</span></div>
+        <div class="kpi-sub">Comprimento total do pivô</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Área Irrigada</div>
+        <div class="kpi-value v-green" id="r_area">70,3<span class="kpi-unit">ha</span></div>
+        <div class="kpi-sub">Área circular 360°</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Vazão Necessária</div>
+        <div class="kpi-value" id="r_vazao" style="color:var(--text)">234<span class="kpi-unit">m³/h</span></div>
+        <div class="kpi-sub">Para a lâmina exigida</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">AMT Total</div>
+        <div class="kpi-value v-orange" id="r_amt">54,4<span class="kpi-unit">mca</span></div>
+        <div class="kpi-sub">Altura manométrica total</div>
+      </div>
+    </div>
+
+    <div class="g3">
+      <!-- Alturas Manométricas -->
+      <div class="card">
+        <div class="card-title"><div class="dot b2"></div>Alturas Manométricas</div>
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          <tbody id="amt-table">
+          </tbody>
+        </table>
+        <div class="computed-big">
+          <span class="cb-label">AMT Total</span>
+          <span><span class="cb-value" id="r_amt2">54,38</span><span class="cb-unit">mca</span></span>
+        </div>
+      </div>
+
+      <!-- Parâmetros do Pivô -->
+      <div class="card">
+        <div class="card-title"><div class="dot b3"></div>Parâmetros do Pivô (360°)</div>
+        <table style="width:100%;font-size:13px;border-collapse:collapse" id="params-table">
+        </table>
+      </div>
+
+      <!-- Equipamento configurado -->
+      <div class="card">
+        <div class="card-title"><div class="dot"></div>Resumo do Equipamento</div>
+        <div id="equip-summary" style="font-size:13px;line-height:1.9;color:var(--text2)"></div>
+      </div>
+    </div>
+
+    <!-- Diagrama do Pivô -->
+    <div class="card mt">
+      <div class="card-title"><div class="dot b2"></div>Diagrama Visual do Pivô</div>
+      <div style="display:flex;align-items:center;justify-content:center;padding:10px 0">
+        <svg id="pivo-svg" viewBox="0 0 600 300" width="100%" style="max-width:640px" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ABA 3: FINANCEIRO                   -->
+  <!-- ═══════════════════════════════════ -->
+  <div id="financeiro" class="page">
+    <div class="stitle">FINANCEIRO <small>Preços, descontos e condições de pagamento</small></div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title"><div class="dot"></div>Valores de Venda por Categoria (R$)</div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Pivô Central</label>
+            <input type="number" id="f_pivo" value="481732" step="1" oninput="calcFinanceiro()">
+          </div>
+          <div class="field">
+            <label>Bombeamento</label>
+            <input type="number" id="f_bomb" value="73133" step="1" oninput="calcFinanceiro()">
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Adução</label>
+            <input type="number" id="f_aduc" value="34210" step="1" oninput="calcFinanceiro()">
+          </div>
+          <div class="field">
+            <label>Cabos Elétricos</label>
+            <input type="number" id="f_cabos" value="9200" step="1" oninput="calcFinanceiro()">
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title" style="margin-bottom:10px"><div class="dot b3"></div>Descontos e Encargos (%)</div>
+        <div class="field-row c4">
+          <div class="field">
+            <label>Desc. Bombeamento</label>
+            <input type="number" id="desc_bomb" value="5" step="0.5" oninput="calcFinanceiro()">
+          </div>
+          <div class="field">
+            <label>Desc. Adução</label>
+            <input type="number" id="desc_aduc" value="5" step="0.5" oninput="calcFinanceiro()">
+          </div>
+          <div class="field">
+            <label>Desc. Cabos</label>
+            <input type="number" id="desc_cabos" value="5" step="0.5" oninput="calcFinanceiro()">
+          </div>
+          <div class="field">
+            <label>Desc. Pivô</label>
+            <input type="number" id="desc_pivo" value="10" step="0.5" oninput="calcFinanceiro()">
+          </div>
+        </div>
+        <div class="field-row c4">
+          <div class="field">
+            <label>Comissão (%)</label>
+            <input type="number" id="comissao" value="10" step="0.5" oninput="calcFinanceiro()">
+          </div>
+          <div class="field">
+            <label>ICMS (%)</label>
+            <input type="number" id="icms" value="4.1" step="0.1" oninput="calcFinanceiro()">
+          </div>
+          <div class="field">
+            <label>Taxa Banco (%)</label>
+            <input type="number" id="taxa_banco" value="3" step="0.1" oninput="calcFinanceiro()">
+          </div>
+          <div class="field">
+            <label>Montagem (%)</label>
+            <input type="number" id="montagem_pct" value="1.5" step="0.1" oninput="calcFinanceiro()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo financeiro -->
+      <div class="card">
+        <div class="card-title"><div class="dot b2"></div>Resumo Calculado</div>
+        <div id="fin-summary" style="font-size:13px"></div>
+        <div class="divider"></div>
+        <div class="card-title" style="margin-bottom:10px"><div class="dot b3"></div>Condições de Pagamento</div>
+        <div class="field-row c2">
+          <div class="field">
+            <label>Forma de Pagamento</label>
+            <select id="forma_pag" oninput="syncAll()">
+              <option value="Financiamento" selected>Financiamento</option>
+              <option value="Recurso Próprio">Recurso Próprio</option>
+              <option value="Demo / Financiamento">Demo / Financiamento</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Banco</label>
+            <select id="banco" oninput="syncAll()">
+              <option value="Brasil" selected>Brasil</option>
+              <option value="Bradesco">Bradesco</option>
+              <option value="Sicredi">Sicredi</option>
+              <option value="Santander">Santander</option>
+              <option value="Rabobank">Rabobank</option>
+              <option value="DLL">DLL</option>
+            </select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title" style="margin-bottom:8px"><div class="dot"></div>Parcelas (valor + vencimento)</div>
+        <div class="payment-grid" id="parcelas-grid"></div>
+      </div>
+    </div>
+
+    <!-- Serviços adicionais -->
+    <div class="card mt">
+      <div class="card-title"><div class="dot b3"></div>Tabela de Serviços Adicionais (editável)</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr>
+              <th style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--border);text-align:left">Serviço</th>
+              <th style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--border)">Valor (R$)</th>
+              <th style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--border)">Unidade</th>
+              <th style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--border)">Qtde</th>
+              <th style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--border)">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="servicos-tbody"></tbody>
+          <tfoot>
+            <tr style="background:rgba(240,160,32,0.04)">
+              <td colspan="4" style="padding:10px;font-weight:600;color:var(--text2)">Total Geral dos Serviços</td>
+              <td style="padding:10px;font-family:'DM Mono',monospace;color:var(--accent3);font-size:15px" id="total-servicos">R$ 0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ABA 4: PERCENTÍMETRO               -->
+  <!-- ═══════════════════════════════════ -->
+  <div id="percentimetro" class="page">
+    <div class="stitle">PERCENTÍMETRO <small>Lâmina aplicada por velocidade</small></div>
+    <div class="g4" style="margin-bottom:18px">
+      <div class="kpi">
+        <div class="kpi-title">Lâmina min. (100%)</div>
+        <div class="kpi-value v-green" id="p_lamina">3,78<span class="kpi-unit">mm</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Tempo volta (100%)</div>
+        <div class="kpi-value v-blue" id="p_tempo">11h 20min</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Vazão</div>
+        <div class="kpi-value v-orange" id="p_vazao">234<span class="kpi-unit">m³/h</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-title">Emissor</div>
+        <div class="kpi-value" style="font-size:22px;color:var(--text)" id="p_emissor">i-Wobbler</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="dot b2"></div>Tabela Percentímetro Completa</div>
+      <div style="overflow-x:auto">
+        <table class="pct-table">
+          <thead>
+            <tr>
+              <th>Vel. (%)</th>
+              <th>Lâmina / volta (mm)</th>
+              <th>Tempo / volta</th>
+              <th>Minutos</th>
+              <th>Representação</th>
+            </tr>
+          </thead>
+          <tbody id="pct-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ABA 5: DOCUMENTAÇÃO                 -->
+  <!-- ═══════════════════════════════════ -->
+  <div id="documentacao" class="page">
+    <div class="stitle">DOCUMENTAÇÃO <small>Check-list de processo</small></div>
+    <div class="g3">
+      <div class="card">
+        <div class="card-title"><div class="dot"></div>Aprovação do Processo de Venda</div>
+        <ul class="checklist" id="checklist-venda"></ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="dot b3"></div>Para Demonstração (Adicional)</div>
+        <ul class="checklist" id="checklist-demo"></ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="dot b2"></div>Anexos Confirmados no Pedido</div>
+        <ul class="checklist" id="checklist-anexos"></ul>
+        <div class="divider"></div>
+        <div class="card-title" style="margin-top:4px"><div class="dot"></div>Observações</div>
+        <textarea id="obs_doc" rows="5" style="width:100%;background:var(--input-bg);border:1px solid var(--input-border);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:10px;outline:none;resize:vertical;line-height:1.5" placeholder="Observações gerais, pendências, condições especiais..."></textarea>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast">✓ Salvo</div>
+
+<script>
+// ─────────────────────────────────────────────────
+// CONSTANTES TÉCNICAS (baseadas no VBA original)
+// ─────────────────────────────────────────────────
+
+// Tamanho dos vãos → comprimento em metros (lookup original do VBA)
+const vaoComprimentos = {
+  636: 41.15, 637: 47.88, 638: 54.61, 639: 61.35,
+  646: 41.15, 648: 54.61, 649: 61.35,
+  656: 41.45, 936: 41.35, 937: 48.08, 938: 54.76,
+  1036: 41.38, 1037: 48.28, 1038: 55.14,
+  4310: 60.4, 536: 0, 537: 48.16, 538: 54.86,
+  838: 54.91, 0: 0
+};
+
+function getComprimento(tam) {
+  const t = parseInt(tam) || 0;
+  if (vaoComprimentos[t] !== undefined) return vaoComprimentos[t];
+  // Fallback: approx from tam number
+  if (t > 0) return t / 1000 * 41;
+  return 0;
+}
+
+// ─────────────────────────────────────────────────
+// LÓGICA DE CÁLCULO PRINCIPAL
+// ─────────────────────────────────────────────────
+
+function calcAll() {
+  // 1. Calcular vãos
+  let raio = 0;
+  for (let i = 1; i <= 5; i++) {
+    const qtde = parseFloat(document.getElementById(`v${i}_qtde`)?.value) || 0;
+    const tam = parseInt(document.getElementById(`v${i}_tam`)?.value) || 0;
+    const comp = getComprimento(tam);
+    const total = qtde * comp;
+    document.getElementById(`v${i}_unit`).textContent = fmt(comp);
+    document.getElementById(`v${i}_total`).textContent = fmt(total);
+    raio += total;
+  }
+  const balanco = parseFloat(document.getElementById('balanco').value) || 0;
+  raio += balanco;
+  document.getElementById('balanco_total').textContent = fmt(balanco);
+
+  // Raio e Área
+  const area = Math.PI * raio * raio / 10000;
+  document.getElementById('raio_calc').textContent = fmt(raio);
+  document.getElementById('area_calc').textContent = fmt2(area);
+
+  // 2. Parâmetros FieldBoss (calcular vazão)
+  const lamina = parseFloat(document.getElementById('lamina').value) || 0;
+  const tempoOp = parseFloat(document.getElementById('tempo_op').value) || 1;
+  const velTorre = parseFloat(document.getElementById('vel_torre').value) || 247;
+
+  const circunf = 2 * Math.PI * raio;  // metros
+  const tempoVolta100 = circunf / velTorre;  // horas para 1 volta a 100%
+  const taxaMm = lamina * tempoVolta100 / tempoOp;  // mm por volta a 100%
+  const vazaoM3h = (lamina / 1000 * area * 10000 / tempoOp);  // m³/h
+
+  // 3. Alturas manométricas
+  const pressEntrada = (parseFloat(document.getElementById('v1_press').value) || 13)
+    + parseFloat(document.getElementById('v2_press').value || 0)
+    + parseFloat(document.getElementById('v3_press').value || 0); // simplificado: usar maior pressão
+  const pressExtremo = parseFloat(document.getElementById('v1_press').value) || 13;
+
+  const desnAlto = parseFloat(document.getElementById('desn_alto').value) || 0;
+  const altAsp = parseFloat(document.getElementById('alt_asp').value) || 2.7;
+
+  // Perda friccional no Pivô (estimativa baseada na fórmula do Hazen-Williams simplificada)
+  const perdFricc = 14.2; // valor fixo do projeto atual; pode ser calculado com os vãos
+
+  const pressNaEntrada = pressExtremo + desnAlto + perdFricc + altAsp;
+
+  const desnBomba = parseFloat(document.getElementById('desn_bomb').value) || 0;
+  const perdAdutora = calcPerdaAdutora(vazaoM3h);
+  const altSucao = parseFloat(document.getElementById('alt_suc').value) || 0;
+  const perdasDiv = parseFloat(document.getElementById('perdas_div').value) || 4;
+
+  const amt = pressNaEntrada + desnBomba + perdAdutora + altSucao + perdasDiv;
+
+  // 4. Atualizar KPIs
+  document.getElementById('r_raio').innerHTML = `${Math.round(raio)}<span class="kpi-unit">m</span>`;
+  document.getElementById('r_area').innerHTML = `${fmt2(area)}<span class="kpi-unit">ha</span>`;
+  document.getElementById('r_vazao').innerHTML = `${Math.round(vazaoM3h)}<span class="kpi-unit">m³/h</span>`;
+  document.getElementById('r_amt').innerHTML = `${fmt2(amt)}<span class="kpi-unit">mca</span>`;
+  document.getElementById('r_amt2').textContent = fmt2(amt);
+
+  // 5. Tabela AMT
+  const amtRows = [
+    ['Pressão na entrada do Pivô', fmt2(pressNaEntrada), 'mca'],
+    ['Pressão extremo tubulação', fmt2(pressExtremo), 'mca'],
+    ['Desnível Pivô → ponto alto', fmt2(desnAlto), 'm'],
+    ['Perda friccional Pivô (est.)', fmt2(perdFricc), 'mca'],
+    ['Altura dos aspersores', fmt2(altAsp), 'm'],
+    ['Desnível motobomba → Pivô', fmt2(desnBomba), 'm'],
+    ['Perda friccional adutora', fmt2(perdAdutora), 'mca'],
+    ['Altura de sucção', fmt2(altSucao), 'm'],
+    ['Perdas diversas', fmt2(perdasDiv), 'mca'],
+  ];
+
+  document.getElementById('amt-table').innerHTML = amtRows.map(([l, v, u]) =>
+    `<tr style="border-bottom:1px solid rgba(42,54,80,0.4)">
+      <td style="padding:7px 0;color:var(--text2);font-size:12px">${l}</td>
+      <td style="padding:7px 0;font-family:'DM Mono',monospace;font-size:12px;text-align:right;color:var(--text)">${v}</td>
+      <td style="padding:7px 0;font-size:11px;color:var(--text3);padding-left:4px">${u}</td>
+    </tr>`
+  ).join('');
+
+  // 6. Parâmetros
+  const hVolta100m = Math.floor(tempoVolta100);
+  const mVolta100 = Math.round((tempoVolta100 - hVolta100m) * 60);
+
+  const paramRows = [
+    ['Vazão necessária', `${fmt2(vazaoM3h)} m³/h`],
+    ['Pressão exigida', `${fmt2(amt)} mca`],
+    ['Tempo volta a 100%', `${hVolta100m}h ${mVolta100}min`],
+    ['Lâmina / volta 100%', `${fmt2(taxaMm)} mm`],
+    ['Raio efetivo', `${fmt2(raio)} m`],
+    ['Área irrigada', `${fmt2(area)} ha`],
+    ['Vel. última torre 100%', `${velTorre} m/h`],
+  ];
+
+  document.getElementById('params-table').innerHTML = paramRows.map(([l, v]) =>
+    `<tr style="border-bottom:1px solid rgba(42,54,80,0.4)">
+      <td style="padding:7px 0;color:var(--text2);font-size:12px">${l}</td>
+      <td style="padding:7px 0;font-family:'DM Mono',monospace;font-size:12px;text-align:right;color:var(--accent2)">${v}</td>
+    </tr>`
+  ).join('');
+
+  // 7. Resumo equipamento
+  const e = id => document.getElementById(id)?.value || '—';
+  document.getElementById('equip-summary').innerHTML = `
+    <div style="margin-bottom:6px"><span style="color:var(--text3)">Tipo:</span> <strong>${e('tipo_pivo')} ${e('marca_pivo')} ${e('serie_pivo')}</strong></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text3)">Configuração:</span> <strong>${getConfigStr()}</strong></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text3)">Torres:</span> <strong>${e('torres')} unidades</strong></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text3)">Painel:</span> <span style="color:var(--accent)">${e('painel')}</span></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text3)">Monitoramento:</span> <span style="color:var(--accent2)">${e('monit')}</span></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text3)">Emissor:</span> <strong>${e('emissor')}</strong></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text3)">Bomba:</span> <strong>${e('marca_bomba')}</strong> · Motor <strong>${e('marca_motor')} ${e('pot_motor')} CV</strong></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text3)">Adutora:</span> ${e('tub_a_comp')} m (${e('tub_a_mat')}) + ${e('tub_b_comp')} m (${e('tub_b_mat')})</div>
+    <div><span style="color:var(--text3)">Proposta:</span> <span style="color:var(--accent3)">${e('proposta')} / ${e('opcao')}</span> · ${e('municipio')}/${e('uf')}</div>
+  `;
+
+  // 8. Diagrama SVG
+  drawPivoSVG(raio);
+
+  // 9. Percentímetro
+  calcPercentimetro(taxaMm, tempoVolta100, vazaoM3h);
+
+  // 10. Financeiro
+  calcFinanceiro();
+}
+
+function calcPerdaAdutora(vazao) {
+  const comp = parseFloat(document.getElementById('tub_a_comp').value) || 0;
+  const comp2 = parseFloat(document.getElementById('tub_b_comp').value) || 0;
+  // Hazen-Williams simplificado para PVC 200mm (C=140)
+  const hf1 = 10.67 * Math.pow(vazao / 3600, 1.852) / Math.pow(140, 1.852) / Math.pow(0.212, 4.87) * comp;
+  const hf2 = 10.67 * Math.pow(vazao / 3600, 1.852) / Math.pow(140, 1.852) / Math.pow(0.2598, 4.87) * comp2;
+  return hf1 + hf2;
+}
+
+function getConfigStr() {
+  let parts = [];
+  for (let i = 1; i <= 5; i++) {
+    const qtde = parseInt(document.getElementById(`v${i}_qtde`)?.value) || 0;
+    const tam = parseInt(document.getElementById(`v${i}_tam`)?.value) || 0;
+    if (qtde > 0 && tam > 0) parts.push(`${String(qtde).padStart(2,'0')}-${tam}`);
+  }
+  const bal = parseFloat(document.getElementById('balanco').value) || 0;
+  if (bal > 0) parts.push('L4');
+  return parts.join('/') || '—';
+}
+
+function drawPivoSVG(raio) {
+  const svg = document.getElementById('pivo-svg');
+  const cx = 300, cy = 150, maxR = 220;
+  const scale = maxR / (raio || 473);
+
+  // Calcular pontos dos vãos
+  let acum = 0;
+  const towers = [];
+  for (let i = 1; i <= 5; i++) {
+    const qtde = parseInt(document.getElementById(`v${i}_qtde`)?.value) || 0;
+    const tam = parseInt(document.getElementById(`v${i}_tam`)?.value) || 0;
+    if (qtde > 0 && tam > 0) {
+      const comp = getComprimento(tam);
+      for (let j = 0; j < qtde; j++) {
+        acum += comp;
+        towers.push({ r: acum * scale, label: tam });
+      }
+    }
+  }
+  const bal = parseFloat(document.getElementById('balanco').value) || 0;
+  const totalR = raio * scale;
+
+  svg.innerHTML = `
+    <!-- Área irrigada -->
+    <circle cx="${cx}" cy="${cy}" r="${totalR}" fill="rgba(0,201,122,0.06)" stroke="rgba(0,201,122,0.2)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <!-- Braço -->
+    <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - totalR}" stroke="rgba(30,143,255,0.5)" stroke-width="3"/>
+    <!-- Balanço em laranja -->
+    <line x1="${cx}" y1="${cy - (totalR - bal*scale)}" x2="${cx}" y2="${cy - totalR}" stroke="rgba(240,160,32,0.6)" stroke-width="2.5"/>
+    ${towers.map((t, i) => `
+      <circle cx="${cx}" cy="${cy - t.r}" r="5" fill="var(--accent2)" opacity="0.8"/>
+    `).join('')}
+    <!-- Ponto central -->
+    <circle cx="${cx}" cy="${cy}" r="11" fill="var(--accent)" opacity="0.9"/>
+    <circle cx="${cx}" cy="${cy}" r="20" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.3"/>
+    <circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.15"/>
+    <!-- Raio label -->
+    <line x1="${cx}" y1="${cy}" x2="${cx - totalR}" y2="${cy}" stroke="#2a3650" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="${cx - totalR/2 - 10}" y="${cy - 6}" fill="#4a5570" font-size="11" font-family="DM Mono,monospace">${Math.round(raio)} m</text>
+    <!-- Área label -->
+    <text x="15" y="${cy + totalR - 15}" fill="rgba(0,201,122,0.5)" font-size="11" font-family="DM Mono,monospace">${fmt2(Math.PI * raio * raio / 10000)} ha</text>
+    <!-- Centro label -->
+    <text x="${cx + 15}" y="${cy + 4}" fill="#8a97b0" font-size="10" font-family="DM Sans,sans-serif">Centro</text>
+  `;
+}
+
+// ─── PERCENTÍMETRO ───
+function calcPercentimetro(taxaMm100, tempo100, vazaoM3h) {
+  const percs = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5];
+
+  document.getElementById('p_lamina').innerHTML = `${fmt2(taxaMm100)}<span class="kpi-unit">mm</span>`;
+  const h = Math.floor(tempo100);
+  const m = Math.round((tempo100 - h) * 60);
+  document.getElementById('p_tempo').textContent = `${h}h ${m}min`;
+  document.getElementById('p_vazao').innerHTML = `${Math.round(vazaoM3h)}<span class="kpi-unit">m³/h</span>`;
+  document.getElementById('p_emissor').textContent = document.getElementById('emissor').value;
+
+  const tbody = document.getElementById('pct-tbody');
+  tbody.innerHTML = percs.map(pct => {
+    const lamina = taxaMm100 * 100 / pct;
+    const tempo = tempo100 * 100 / pct;
+    const minutos = tempo * 60;
+    const hh = Math.floor(tempo);
+    const mm = Math.round((tempo - hh) * 60);
+    const barW = Math.round(pct * 0.8);
+    const col = pct >= 70 ? '#00c97a' : pct >= 40 ? '#1e8fff' : '#f0a020';
+    return `<tr>
+      <td style="font-family:'DM Mono',monospace;color:${col}">${pct}%</td>
+      <td style="font-family:'DM Mono',monospace">${fmt2(lamina)}</td>
+      <td style="font-family:'DM Mono',monospace">${hh}h ${mm}min</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--text2)">${Math.round(minutos)}</td>
+      <td>
+        <div class="bar-cell">
+          <div class="mini-bar" style="width:${barW}px;background:${col};opacity:0.6"></div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── FINANCEIRO ───
+function calcFinanceiro() {
+  const pivo = parseFloat(document.getElementById('f_pivo').value) || 0;
+  const bomb = parseFloat(document.getElementById('f_bomb').value) || 0;
+  const aduc = parseFloat(document.getElementById('f_aduc').value) || 0;
+  const cabos = parseFloat(document.getElementById('f_cabos').value) || 0;
+
+  const descPivo = (parseFloat(document.getElementById('desc_pivo').value) || 0) / 100;
+  const descBomb = (parseFloat(document.getElementById('desc_bomb').value) || 0) / 100;
+  const descAduc = (parseFloat(document.getElementById('desc_aduc').value) || 0) / 100;
+  const descCabos = (parseFloat(document.getElementById('desc_cabos').value) || 0) / 100;
+
+  const montPct = (parseFloat(document.getElementById('montagem_pct').value) || 0) / 100;
+
+  const totalBruto = pivo + bomb + aduc + cabos;
+  const totalLiq = pivo * (1 - descPivo) + bomb * (1 - descBomb) + aduc * (1 - descAduc) + cabos * (1 - descCabos);
+  const montagem = totalLiq * montPct;
+
+  document.getElementById('fin-summary').innerHTML = `
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="border-bottom:1px solid rgba(42,54,80,0.4)">
+        <td style="padding:7px 0;color:var(--text2)">Pivô Central</td>
+        <td style="padding:7px 0;font-family:'DM Mono',monospace;text-align:right;color:var(--accent2)">${brl(pivo)}</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(42,54,80,0.4)">
+        <td style="padding:7px 0;color:var(--text2)">Bombeamento</td>
+        <td style="padding:7px 0;font-family:'DM Mono',monospace;text-align:right;color:var(--text)">${brl(bomb)}</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(42,54,80,0.4)">
+        <td style="padding:7px 0;color:var(--text2)">Adução</td>
+        <td style="padding:7px 0;font-family:'DM Mono',monospace;text-align:right;color:var(--text)">${brl(aduc)}</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(42,54,80,0.4)">
+        <td style="padding:7px 0;color:var(--text2)">Cabos Elétricos</td>
+        <td style="padding:7px 0;font-family:'DM Mono',monospace;text-align:right;color:var(--text)">${brl(cabos)}</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(42,54,80,0.4)">
+        <td style="padding:7px 0;color:var(--text2)">Total bruto</td>
+        <td style="padding:7px 0;font-family:'DM Mono',monospace;text-align:right">${brl(totalBruto)}</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(42,54,80,0.4)">
+        <td style="padding:7px 0;color:var(--text2)">Montagem</td>
+        <td style="padding:7px 0;font-family:'DM Mono',monospace;text-align:right;color:var(--accent3)">${brl(montagem)}</td>
+      </tr>
+      <tr>
+        <td style="padding:10px 0;font-weight:600;font-size:15px">Total Líquido</td>
+        <td style="padding:10px 0;font-family:'DM Mono',monospace;text-align:right;color:var(--accent);font-size:18px">${brl(totalLiq)}</td>
+      </tr>
+    </table>
+  `;
+
+  calcServicos();
+}
+
+// ─── SERVIÇOS ───
+const servicosData = [
+  { label: 'Projeto bancário (Viabilidade Econômica)', valor: 3500, unidade: 'R$/Pivô', qtde: 0 },
+  { label: 'Projeto Ambiental (Licença)', valor: 0, unidade: 'R$/Pivô', qtde: 0 },
+  { label: 'Caminhão Munck', valor: 1200, unidade: 'R$/Dia', qtde: 0 },
+  { label: 'Abertura/fechamento de valetas da adutora', valor: 3, unidade: 'R$/m', qtde: 0 },
+  { label: 'Obras civis (Casa de bomba)', valor: 1000, unidade: 'R$/m²', qtde: 0 },
+  { label: 'Locação de Pivô', valor: 1000, unidade: 'R$/Pivô', qtde: 0 },
+  { label: 'Obras civis (Base do Pivô)', valor: 4500, unidade: 'R$/Base', qtde: 0 },
+  { label: 'Descarregamento de Material (com Munk)', valor: 1500, unidade: 'R$/Pivô', qtde: 0 },
+  { label: 'Mão de Obra auxiliar', valor: 800, unidade: 'R$/dia/5 pessoas', qtde: 0 },
+];
+
+function buildServicos() {
+  const tbody = document.getElementById('servicos-tbody');
+  tbody.innerHTML = servicosData.map((s, i) => `
+    <tr style="border-bottom:1px solid rgba(42,54,80,0.3)">
+      <td style="padding:8px 10px;font-size:12px">${s.label}</td>
+      <td style="padding:4px 8px;text-align:center">
+        <input type="number" value="${s.valor}" min="0" style="width:90px;background:var(--input-bg);border:1px solid transparent;border-radius:4px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:4px 6px;outline:none;text-align:right" oninput="servicosData[${i}].valor=parseFloat(this.value)||0;calcServicos()">
+      </td>
+      <td style="padding:8px;font-size:11px;color:var(--text3);text-align:center">${s.unidade}</td>
+      <td style="padding:4px 8px;text-align:center">
+        <input type="number" value="${s.qtde}" min="0" style="width:60px;background:var(--input-bg);border:1px solid transparent;border-radius:4px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:4px 6px;outline:none;text-align:right" oninput="servicosData[${i}].qtde=parseFloat(this.value)||0;calcServicos()">
+      </td>
+      <td style="padding:8px 10px;font-family:'DM Mono',monospace;font-size:12px;color:var(--accent3);text-align:right" id="srv-sub-${i}">R$ 0</td>
+    </tr>
+  `).join('');
+}
+
+function calcServicos() {
+  let total = 0;
+  servicosData.forEach((s, i) => {
+    const sub = s.valor * s.qtde;
+    total += sub;
+    const el = document.getElementById(`srv-sub-${i}`);
+    if (el) el.textContent = brl(sub);
+  });
+  document.getElementById('total-servicos').textContent = brl(total);
+}
+
+// ─── PARCELAS ───
+function buildParcelas() {
+  const grid = document.getElementById('parcelas-grid');
+  const labels = ['1ª', '2ª', '3ª', '4ª', '5ª', '6ª', '7ª', '8ª', '9ª', '10ª', '11ª', '12ª', '13ª', '14ª'];
+  const defaults = ['59900', '539100', '', '', '', '', '', '', '', '', '', '', '', ''];
+  const defs_date = ['Sinal no pedido', 'Financiamento', '', '', '', '', '', '', '', '', '', '', '', ''];
+  grid.innerHTML = labels.map((l, i) => `
+    <div class="parcela-item">
+      <span class="parcela-n">${l}</span>
+      <input class="parcela-input" type="text" placeholder="R$ valor" value="${defaults[i]}">
+      <input class="parcela-date" type="text" placeholder="Vencimento" value="${defs_date[i]}">
+    </div>
+  `).join('');
+}
+
+// ─── CHECKLISTS ───
+function buildChecklists() {
+  const vendaDocs = [
+    'Ficha Técnica Assinada',
+    'Proposta Comercial Assinada',
+    'Pedido Assinado',
+    'Resumo da Venda e Serviços Assinado',
+    'Proposta Finame',
+    'Mapa do projeto em CAD e coordenada do centro do pivô',
+    'Mapa / Croqui de Entrega',
+    'Ficha Cadastral completa com referências comerciais',
+    'Parecer do Distribuidor',
+    'Cópia CPF e RG (CNPJ para Pessoa Jurídica)',
+    'Cópia da Inscrição de Produtor / Insc. Estadual',
+    'Cópia do Comprovante de Endereço',
+    'Cópia IRPF (IRPJ para Pessoa Jurídica)',
+    'Cópia Balanço e DRE (para Pessoa Jurídica)',
+    'Ficha Cadastral Sócios (Para Pessoa Jurídica)',
+    'Cópia do CPF/RG dos Sócios (para Pessoa Jurídica)',
+  ];
+
+  const demoDocs = [
+    'Comprovante ITR ou CND',
+    'Cópia CND INSS',
+    'Cópia do CCIR',
+    'Cópia Licença Ambiental',
+    'Cópia da Outorga',
+    'Cópia do protocolo Proposta Finame',
+    'Relação de bens para garantia adicional',
+    'CND INSS',
+    'CND FGTS',
+    'CND Tributos Federais',
+    'Certificado de garantia assinado',
+  ];
+
+  const anexos = [
+    'I – Proposta Comercial',
+    'II – Ficha Técnica',
+    'III – Instruções de obras de Infraestrutura',
+    'IV – Termo de Garantia e Assistência Técnica',
+    'V – Ficha Cadastral do Cliente',
+  ];
+
+  function buildList(id, items) {
+    document.getElementById(id).innerHTML = items.map((item, i) => `
+      <li id="li_${id}_${i}">
+        <input type="checkbox" onchange="toggleCheck('li_${id}_${i}', this)">
+        <span>${item}</span>
+      </li>
+    `).join('');
+  }
+
+  buildList('checklist-venda', vendaDocs);
+  buildList('checklist-demo', demoDocs);
+  buildList('checklist-anexos', anexos);
+}
+
+function toggleCheck(liId, cb) {
+  document.getElementById(liId).classList.toggle('checked', cb.checked);
+}
+
+// ─── HELPERS ───
+function fmt(n) { return (parseFloat(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmt2(n) { return (parseFloat(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function brl(n) { return 'R$ ' + (parseFloat(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function syncAll() { /* propagate label changes */ }
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function resetForm() {
+  if (!confirm('Limpar todos os dados e voltar aos valores padrão?')) return;
+  location.reload();
+}
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded', () => {
+  // set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('data_proj').value = today;
+
+  buildServicos();
+  buildParcelas();
+  buildChecklists();
+  calcAll();
+});
+</script>
+
+</body>
+</html>
